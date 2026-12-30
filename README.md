@@ -1,5 +1,9 @@
 # Vinonimous Perps: trend-pyramid desk
 
+[![make.fun](https://make.fun/badge/predicted-perps-week-01.svg)](https://make.fun/bounty/predicted-perps-week-01)
+[![rank](https://make.fun/badge/predicted-perps-week-01/atahucu-ctrl/vinonimous-perps/rank.svg)](https://make.fun/bounty/predicted-perps-week-01)
+[![reward](https://make.fun/badge/predicted-perps-week-01/atahucu-ctrl/vinonimous-perps/reward.svg)](https://make.fun/bounty/predicted-perps-week-01)
+
 Bot trading perp USD (`<BASE>-PERP.HYPERLIQUID`, asset_class `crypto`) untuk
 bounty make.fun **predicted-perps-week-01** di predicted.gg. Long/short,
 leverage cap 5x, funding hourly, likuidasi di floor -100 dihindari dengan
