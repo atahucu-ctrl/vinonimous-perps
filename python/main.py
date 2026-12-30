@@ -74,7 +74,10 @@ def save_state(state):
 
 
 # ---------------------------------------------------------------- http
-def http(method, path, body=None, timeout=20, base=None):
+# Nama http_request (bukan http): def http men-shadow modul http.client
+# sehingga except http.client.HTTPException melempar AttributeError dan
+# menutupi error jaringan asli, pass trading putus tiap koneksi gagal.
+def http_request(method, path, body=None, timeout=20, base=None):
     url = path if path.startswith("http") else (base or API) + path
     data = json.dumps(body).encode() if body is not None else None
     last = (0, {"error": "no attempt"})
@@ -141,7 +144,7 @@ def num(obj, *keys):
 
 # ---------------------------------------------------------------- account
 def fetch_equity():
-    status, payload = http("GET", "/account")
+    status, payload = http_request("GET", "/account")
     if status == 200 and isinstance(payload, dict):
         for domain in payload.get("domains") or []:
             if isinstance(domain, dict) and domain.get("domain") == "crypto_perp":
@@ -156,7 +159,7 @@ def fetch_equity():
 
 def fetch_positions():
     for path in ("/positions", "/account/positions", "/me/positions"):
-        status, payload = http("GET", path)
+        status, payload = http_request("GET", path)
         if status != 200:
             continue
         rows = as_list(payload, "positions", "data", "items")
@@ -196,7 +199,7 @@ def fetch_instruments():
                 "&venue=HYPERLIQUID&limit=100")
         if cursor:
             path += "&cursor=" + urllib.parse.quote(str(cursor), safe="")
-        status, payload = http("GET", path)
+        status, payload = http_request("GET", path)
         if status != 200:
             log(f"instruments HTTP {status}: {str(payload)[:200]}")
             break
@@ -284,7 +287,7 @@ def fetch_price_and_closes(symbol, state):
     """
     base = symbol.split("-")[0].upper()
     now_ms = int(time.time() * 1000)
-    status, payload = http("POST", HL_API, {
+    status, payload = http_request("POST", HL_API, {
         "type": "candleSnapshot",
         "req": {"coin": base, "interval": "1m",
                 "startTime": now_ms - 5 * 3600 * 1000, "endTime": now_ms},
@@ -301,7 +304,7 @@ def fetch_price_and_closes(symbol, state):
         if closes:
             return closes[-1], None, 1
     slug = urllib.parse.quote(symbol.lower(), safe="")
-    status, payload = http(
+    status, payload = http_request(
         "GET", f"/assets/crypto/{slug}/prices?window=1d")
     if status == 200 and isinstance(payload, dict):
         points = payload.get("points") or []
@@ -366,7 +369,7 @@ def place_order(state, symbol, side, qty, plan_only=False, close=False):
     if plan_only:
         log(f"[dry-run] rencana order {body}")
         return True
-    status, payload = http("POST", "/orders", body)
+    status, payload = http_request("POST", "/orders", body)
     log(f"order {body['client_order_id']} {side} {qty_str} {symbol} "
         f"-> HTTP {status} {str(payload)[:240]}")
     return 200 <= status < 300
